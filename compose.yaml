@@ -1,0 +1,33 @@
+name: ai-friend
+# No ports are published, so nothing here is reachable from the internet.
+x-logs: &logs
+  driver: json-file
+  options: { max-size: 5m, max-file: "2" }
+
+services:
+  bridge:
+    build: ./bridge
+    restart: unless-stopped
+    environment:
+      OWNER_NUMBER: ${OWNER_NUMBER:-}
+      BOT_NUMBER: ${BOT_NUMBER:-}
+      DATA_DIR: /data
+      HOST: 0.0.0.0
+    volumes: [wa-data:/data]
+    logging: *logs
+
+  bot:
+    build: .
+    restart: unless-stopped
+    depends_on: [bridge]
+    env_file: .env
+    environment:
+      CHANNEL: whatsapp
+      BRIDGE_URL: http://bridge:8099
+      DATA_DIR: /data
+    volumes: [bot-data:/data]
+    logging: *logs
+
+volumes:
+  wa-data:
+  bot-data:

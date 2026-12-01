@@ -1,0 +1,7 @@
+.env
+data.json
+whatsapp.json
+*.tmp
+__pycache__/
+node_modules/
+bridge/data/
